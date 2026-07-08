@@ -1,0 +1,8 @@
+-----BEGIN PGP MESSAGE-----
+
+jA0ECQMIr7nmO47owtP/0q0B2TtmpEoi3dTSIdCANIPtCaHwV85tzEvT8rkOVQP1
+LpSciSgagjZEOX5J4MH7kAEhQ/okp47jJ7bQUrvLPqvhsdZdpM/EVfTlQU/XhIfn
+fnzOdhBBdW30krLEGBO1eT+b9wAFOfgl1rsvLxLbvDPgzeVQtBiS9a8TYUGVvi52
+bVqdi9juhzPf8VXd7xCAfpGqdalavsG29jSfQppuvM1g5iGBlPJAYzjAEFY/cQ==
+=sBf1
+-----END PGP MESSAGE-----
