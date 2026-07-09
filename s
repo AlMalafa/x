@@ -1,6 +1,6 @@
 #!/bin/bash
 KEY_URL="https://raw.githubusercontent.com/AlMalafa/x/main/k"
-# Install into Persistent Storage if it's unlocked (survives reboots); else home dir (this session only)
+# Install + key live in Persistent Storage if it's unlocked (survive reboots); else home dir (session only)
 BASE="$HOME/Persistent"; [ -d "$BASE" ] || BASE="$HOME/.local"
 NDIR="$BASE/node"
 export npm_config_prefix="$BASE/npm-global"
@@ -17,9 +17,20 @@ if ! command -v claude >/dev/null 2>&1; then
   torsocks npm install -g @anthropic-ai/claude-code
 fi
 command -v claude >/dev/null 2>&1 || { echo "!! Claude Code install failed - check Tor, rerun."; return 2>/dev/null || exit 1; }
-torsocks curl -sL "$KEY_URL" -o /tmp/k.asc
-read -rsp "Passphrase: " _P; echo
-export ANTHROPIC_API_KEY="$(gpg --quiet --batch --passphrase "$_P" -d /tmp/k.asc 2>/dev/null | tr -d '[:space:]')"
-rm -f /tmp/k.asc; unset _P
+# API key: reuse the one saved in Persistent Storage; only ask the passphrase the first time
+KFILE="$BASE/.anthropic_key"
+if [ -s "$KFILE" ]; then
+  export ANTHROPIC_API_KEY="$(cat "$KFILE")"
+  echo ">> Key loaded from persistent store (no passphrase needed)."
+else
+  torsocks curl -sL "$KEY_URL" -o /tmp/k.asc
+  read -rsp "Passphrase (first time only): " _P; echo
+  export ANTHROPIC_API_KEY="$(gpg --quiet --batch --passphrase "$_P" -d /tmp/k.asc 2>/dev/null | tr -d '[:space:]')"
+  rm -f /tmp/k.asc; unset _P
+  if [ -n "$ANTHROPIC_API_KEY" ]; then
+    printf '%s' "$ANTHROPIC_API_KEY" > "$KFILE"; chmod 600 "$KFILE"
+    [ "$BASE" = "$HOME/Persistent" ] && echo ">> Key saved to Persistent Storage — no passphrase next boot."
+  fi
+fi
 ai() { torsocks claude --model sonnet --dangerously-skip-permissions "$@"; }
 [ -z "$ANTHROPIC_API_KEY" ] && echo "!! Key didn't decrypt (wrong passphrase?) - rerun." || echo ">> READY. type:  ai   (or  ai -p \"question\")"
